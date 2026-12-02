@@ -517,6 +517,12 @@ std::size_t HashMap<K, V, Hash>::normalizeBucketCount(std::size_t requested) noe
 // before this runs.
 template <typename K, typename V, typename Hash>
 void HashMap<K, V, Hash>::cloneFrom(const HashMap<K, V, Hash>& other) {
+    if (other.buckets_ == nullptr) { // moved-from source: stay lazily allocated
+        buckets_ = nullptr;
+        bucketCount_ = 0;
+        elementCount_ = 0;
+        return;
+    }
     bucketCount_ = other.bucketCount_;
     elementCount_ = 0;
     buckets_ = new Node<K, V>*[bucketCount_];
